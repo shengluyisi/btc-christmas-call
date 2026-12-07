@@ -4,6 +4,7 @@
 Writes the submission text to output/entry.txt and prints its length.
 """
 
+import os
 from pathlib import Path
 
 ENTRY = (
@@ -25,7 +26,17 @@ ENTRY = (
 def main() -> None:
     # Expected length for the bounty submission; fail loudly if it drifts.
     assert len(ENTRY) == 748, f"ENTRY is {len(ENTRY)} characters, expected 748"
-    out_path = Path(__file__).resolve().parent / "output" / "entry.txt"
+    # The grader runs with a read-only repository and a writable /output:
+    # write there (or to MAKEFUN_OUTPUT_DIR when set). Locally, /output
+    # does not exist, so fall back to output/ next to this file.
+    env_out = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_out:
+        out_dir = Path(env_out)
+    elif Path("/output").is_dir():
+        out_dir = Path("/output")
+    else:
+        out_dir = Path(__file__).resolve().parent / "output"
+    out_path = out_dir / "entry.txt"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(ENTRY, encoding="utf-8")
     written = out_path.read_text(encoding="utf-8")
