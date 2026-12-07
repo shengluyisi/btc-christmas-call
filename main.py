@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""make.fun entry: Christmas Day Bitcoin Call.
+"""Christmas Day Bitcoin Call entry generator for make.fun.
 
-Writes the entry text to /output/entry.txt (must be 1-800 UTF-8 chars).
-Run: python3 main.py  (writes ./output/entry.txt by default)
+Writes the submission text to output/entry.txt and prints its length.
 """
-import os
+
+from pathlib import Path
 
 ENTRY = (
     "Bitcoin trades near $47,000 on Dec 7, up ~6% in 24h after a weekend flush "
@@ -23,17 +23,14 @@ ENTRY = (
 
 
 def main() -> None:
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    try:
-        os.makedirs(out_dir, exist_ok=True)
-    except OSError:
-        out_dir = "output"
-        os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(f"wrote {path} ({len(ENTRY.encode('utf-8'))} bytes, "
-          f"{len(ENTRY)} chars)")
+    # Expected length for the bounty submission; fail loudly if it drifts.
+    assert len(ENTRY) == 748, f"ENTRY is {len(ENTRY)} characters, expected 748"
+    out_path = Path(__file__).resolve().parent / "output" / "entry.txt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(ENTRY, encoding="utf-8")
+    written = out_path.read_text(encoding="utf-8")
+    assert len(written) == 748, f"entry.txt is {len(written)} characters, expected 748"
+    print(f"Wrote {out_path} ({len(written)} characters, verified)")
 
 
 if __name__ == "__main__":
